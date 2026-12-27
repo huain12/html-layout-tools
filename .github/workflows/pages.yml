@@ -1,0 +1,38 @@
+name: Deploy GitHub Pages
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: false
+jobs:
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/configure-pages@v5
+      - name: Unpack site
+        run: |
+          mkdir -p _site _extract
+          unzip -o html-layout-tools.zip -d _extract
+          find _extract -type f | sort
+          INDEX=$(find _extract -iname 'index.html' -printf '%d %p\n' | sort -n | head -n 1 | cut -d' ' -f2-)
+          if [ -z "$INDEX" ]; then INDEX=$(find _extract -iname '*.html' -printf '%d %p\n' | sort -n | head -n 1 | cut -d' ' -f2-); fi
+          test -n "$INDEX"
+          SRC=$(dirname "$INDEX")
+          cp -a "$SRC"/. _site/
+          if [ ! -f _site/index.html ]; then cp "$INDEX" _site/index.html; fi
+          find _site -type f | sort
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - id: deployment
+        uses: actions/deploy-pages@v4
