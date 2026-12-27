@@ -29,6 +29,7 @@ jobs:
           test -n "$INDEX"
           SRC=$(dirname "$INDEX")
           cp -a "$SRC"/. _site/
+          cp -a google23948f65908bc3e6.html _site/
           if [ ! -f _site/index.html ]; then cp "$INDEX" _site/index.html; fi
           find _site -type f | sort
       - uses: actions/upload-pages-artifact@v3
